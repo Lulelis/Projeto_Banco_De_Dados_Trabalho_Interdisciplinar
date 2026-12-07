@@ -1,44 +1,31 @@
 USE master;
 GO
 
---- Comando para apagar o teste criado anteriormente e criar novmante o banco teste_Nos_3D:
-
---IF DB_ID(N'Teste_Nos3D') IS NOT NULL-
---BEGIN
---    ALTER DATABASE Teste_Nos3D
---        SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-
---    DROP DATABASE Teste_Nos3D;
---END;
---GO
-
---CREATE DATABASE Teste_Nos3D;
---GO
+-- Para recriar o banco de teste, descomente este bloco.
+-- Atenção: ele apaga o banco e todos os dados existentes.
+-- IF DB_ID(N'Teste_Nos3D') IS NOT NULL
+-- BEGIN
+--     ALTER DATABASE Teste_Nos3D
+--         SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+--
+--     DROP DATABASE Teste_Nos3D;
+-- END;
+-- GO
+--
+-- CREATE DATABASE Teste_Nos3D;
+-- GO
 
 USE Teste_Nos3D;
 GO
 
+/* Projeto físico do banco de dados Nós 3D */
 
-
-/* Utilizando o SQL SERVER para Modelar o Projeto Lógico do Banco de Dados Nós_3D:*/
-
-
--- Dado o DER Efetuado pelo grupo, as tabelas que não dependem de ninguém são:
-
---Fornecedor
---Marca
---Categoria
---Forma_Pagamento
---Transportadora
---Canal_de_Venda
-
-
--- Tabelas Independentes:
+-- Tabelas independentes
 
 CREATE TABLE Fornecedor (
-    Cod_Fornecedor  INT         NOT NULL,
-    CNPJ            CHAR(14)    NOT NULL,
-    Nome            VARCHAR(50) NOT NULL,
+    Cod_Fornecedor  INT          NOT NULL,
+    CNPJ            CHAR(14)     NOT NULL,
+    Nome            VARCHAR(50)  NOT NULL,
 
     CONSTRAINT PK_Fornecedor
         PRIMARY KEY (Cod_Fornecedor),
@@ -47,12 +34,10 @@ CREATE TABLE Fornecedor (
         UNIQUE (CNPJ)
 );
 
---TABLE MARCA:
-
 CREATE TABLE Marca (
-    Cod_Marca  INT         NOT NULL,
-    Nome       VARCHAR(50) NOT NULL,
-    Esta_Ativo BIT         NOT NULL
+    Cod_Marca  INT          NOT NULL,
+    Nome       VARCHAR(50)  NOT NULL,
+    Esta_Ativo BIT          NOT NULL
         CONSTRAINT DF_Marca_Esta_Ativo DEFAULT (1),
 
     CONSTRAINT PK_Marca
@@ -62,73 +47,62 @@ CREATE TABLE Marca (
         UNIQUE (Nome)
 );
 
-
-
-
 CREATE TABLE Categoria (
-    Cod_Categoria   INT          NOT NULL,
-    Data_Cadastro   DATE         NOT NULL,
-    Faixa_Etaria    INT          NOT NULL,
-    Descricao       VARCHAR(100) NOT NULL,
-    Nome            VARCHAR(50)  NOT NULL,
-    Esta_Ativo      BIT          NOT NULL,
+    Cod_Categoria   INT           NOT NULL,
+    Data_Cadastro   DATE          NOT NULL,
+    Faixa_Etaria    INT           NOT NULL,
+    Descricao       VARCHAR(100)  NOT NULL,
+    Nome            VARCHAR(50)   NOT NULL,
+    Esta_Ativo      BIT           NOT NULL,
 
-    CONSTRAINT PK_Categoria PRIMARY KEY (Cod_Categoria)
+    CONSTRAINT PK_Categoria
+        PRIMARY KEY (Cod_Categoria)
 );
-
-
--- TABLE: Forma Pagamento:
 
 CREATE TABLE Forma_Pagamento (
-    Cod_Forma_Pagamento INT          NOT NULL,
-    Descricao           VARCHAR(100) NOT NULL,
+    Cod_Forma_Pagamento INT           NOT NULL,
+    Descricao           VARCHAR(100)  NOT NULL,
 
-    CONSTRAINT PK_Forma_Pagamento   PRIMARY KEY (Cod_Forma_Pagamento)
+    CONSTRAINT PK_Forma_Pagamento
+        PRIMARY KEY (Cod_Forma_Pagamento)
 );
-
-
--- Tabela Transportadora:
 
 CREATE TABLE Transportadora (
-    Cod_Transportadora  INT         NOT NULL,
-    Telefone            CHAR(9)     NOT NULL,
-    Nome                VARCHAR(50) NOT NULL,
-    CNPJ                CHAR(14)    NOT NULL,
-    Esta_Ativo          BIT         NOT NULL,
-    Prazo_Medio_Entrega INT         NULL,
+    Cod_Transportadora  INT          NOT NULL,
+    Telefone            CHAR(9)      NOT NULL,
+    Nome                VARCHAR(50)  NOT NULL,
+    CNPJ                CHAR(14)     NOT NULL,
+    Esta_Ativo          BIT          NOT NULL,
+    Prazo_Medio_Entrega INT          NULL,
 
-    CONSTRAINT PK_Transportadora        PRIMARY KEY (Cod_Transportadora),
+    CONSTRAINT PK_Transportadora
+        PRIMARY KEY (Cod_Transportadora),
 
-    CONSTRAINT UQ_Transportadora_CNPJ UNIQUE (CNPJ)
+    CONSTRAINT UQ_Transportadora_CNPJ
+        UNIQUE (CNPJ)
 );
-
-
--- Tabela: CANAL DE VENDA:
 
 CREATE TABLE Canal_de_Venda (
-    Cod_Canal   INT         NOT NULL,
-    Nome_Canal  VARCHAR(50) NOT NULL,
-    Tipo        VARCHAR(50) NOT NULL,
+    Cod_Canal   INT          NOT NULL,
+    Nome_Canal  VARCHAR(50)  NOT NULL,
+    Tipo        VARCHAR(50)  NOT NULL,
 
-    CONSTRAINT PK_Canal_de_Venda PRIMARY KEY (Cod_Canal)
+    CONSTRAINT PK_Canal_de_Venda
+        PRIMARY KEY (Cod_Canal)
 );
 
-
-
-/* CRIANDO AS TABELAS QUE POSSUEM DEPENDÊNCIAS: */
-
--- Exemplo: Endereço depende de Fornecedor conforme o relacionamento do MER
+-- Tabelas dependentes
 
 CREATE TABLE Endereco (
-    Cod_Endereco  INT         NOT NULL,
-    Bairro        VARCHAR(50) NOT NULL,
-    Numero        VARCHAR(10) NOT NULL,
-    Estado        CHAR(2)     NOT NULL,
-    Cidade        VARCHAR(50) NOT NULL,
-    Logradouro    VARCHAR(50) NOT NULL,
-    CEP           CHAR(8)     NOT NULL,
-    Tipo_Endereco VARCHAR(20) NULL,
-    Cod_Fornecedor INT        NULL,
+    Cod_Endereco   INT          NOT NULL,
+    Bairro         VARCHAR(50)  NOT NULL,
+    Numero         VARCHAR(10)  NOT NULL,
+    Estado         CHAR(2)      NOT NULL,
+    Cidade         VARCHAR(50)  NOT NULL,
+    Logradouro     VARCHAR(50)  NOT NULL,
+    CEP            CHAR(8)      NOT NULL,
+    Tipo_Endereco  VARCHAR(20)  NULL,
+    Cod_Fornecedor INT          NULL,
 
     CONSTRAINT PK_Endereco
         PRIMARY KEY (Cod_Endereco),
@@ -136,147 +110,180 @@ CREATE TABLE Endereco (
     CONSTRAINT CK_Endereco_Estado
         CHECK (LEN(Estado) = 2),
 
+    -- SET NULL: endereço pode permanecer cadastrado sem o fornecedor.
     CONSTRAINT FK_Endereco_Fornecedor
         FOREIGN KEY (Cod_Fornecedor)
         REFERENCES Fornecedor (Cod_Fornecedor)
+        ON DELETE SET NULL
+        ON UPDATE NO ACTION
 );
-
-
--- Tabela Cliente: Referencia Endereço:
-
-
--- Tabela CLIENTE: Cliente antes dependia da tabela de Endereços *fk_Endereco_cod_endereco* por que o endereço será infromado no pedido
 
 CREATE TABLE Cliente (
-    Cod_Cliente  INT         NOT NULL,
-    Data_Cadastro DATE       NULL,
-    Nome         VARCHAR(50) NOT NULL,
-    Telefone     CHAR(9)     NULL,
-    Email        VARCHAR(50) NULL,
-    Cod_Endereco INT         NOT NULL,
+    Cod_Cliente   INT          NOT NULL,
+    Data_Cadastro DATE         NULL,
+    Nome          VARCHAR(50)  NOT NULL,
+    Telefone      CHAR(9)      NULL,
+    Email         VARCHAR(50)  NULL,
+    Cod_Endereco  INT          NOT NULL,
 
-    CONSTRAINT PK_Cliente          PRIMARY KEY (Cod_Cliente),
+    CONSTRAINT PK_Cliente
+        PRIMARY KEY (Cod_Cliente),
 
-    CONSTRAINT FK_Cliente_Endereco FOREIGN KEY (Cod_Endereco) REFERENCES Endereco (Cod_Endereco)
+    -- Restrição: não excluir endereço referenciado por cliente.
+    CONSTRAINT FK_Cliente_Endereco
+        FOREIGN KEY (Cod_Endereco)
+        REFERENCES Endereco (Cod_Endereco)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
-
--- Tabela Produtos:
 
 CREATE TABLE Produtos (
-    Cod_Produto        INT           NOT NULL,
-    Preco              DECIMAL(10,2) NOT NULL,
-    Quantidade_Estoque INT           NOT NULL,
-    Status_Produtos    VARCHAR(50)   NOT NULL,
-    Nome               VARCHAR(50)   NOT NULL,
-    Descricao          VARCHAR(100)  NOT NULL,
-    Cod_Categoria      INT           NOT NULL,
+    Cod_Produto        INT            NOT NULL,
+    Preco              DECIMAL(10,2)  NOT NULL,
+    Quantidade_Estoque INT            NOT NULL,
+    Status_Produtos    VARCHAR(50)    NOT NULL,
+    Nome               VARCHAR(50)    NOT NULL,
+    Descricao          VARCHAR(100)   NOT NULL,
+    Cod_Categoria      INT            NOT NULL,
 
-    CONSTRAINT PK_Produtos          PRIMARY KEY (Cod_Produto),
+    CONSTRAINT PK_Produtos
+        PRIMARY KEY (Cod_Produto),
 
-    CONSTRAINT FK_Produtos_Categoria FOREIGN KEY (Cod_Categoria) REFERENCES Categoria (Cod_Categoria)
+    -- Restrição: não excluir categoria usada por produto.
+    CONSTRAINT FK_Produtos_Categoria
+        FOREIGN KEY (Cod_Categoria)
+        REFERENCES Categoria (Cod_Categoria)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
-
-
-
--- Tabela Material: Tabela Filha dos três relacionamentos:
-
--- Fornecedor (1) -- (N) Material
--- Marca      (1) -- (N) Material
--- Produtos   (1) -- (N) Material
-
 
 CREATE TABLE Material (
-    Cod_Material          INT         NOT NULL,
-    Materia_Prima         VARCHAR(50) NULL,
-    Peso                  FLOAT       NULL,
-    Cor                   VARCHAR(50) NULL,
-    Marca                 VARCHAR(50) NULL,
-    Quantidade_Disponivel INT         NULL,
-    Cod_Fornecedor        INT         NOT NULL,
-    Cod_Produto           INT         NOT NULL,
-    Cod_Marca             INT         NOT NULL,
+    Cod_Material          INT          NOT NULL,
+    Materia_Prima         VARCHAR(50)  NULL,
+    Peso                  FLOAT        NULL,
+    Cor                   VARCHAR(50)  NULL,
+    Marca                 VARCHAR(50)  NULL,
+    Quantidade_Disponivel INT          NULL,
+    Cod_Fornecedor        INT          NOT NULL,
+    Cod_Produto           INT          NOT NULL,
+    Cod_Marca             INT          NOT NULL,
 
-    CONSTRAINT PK_Material PRIMARY KEY (Cod_Material),
+    CONSTRAINT PK_Material
+        PRIMARY KEY (Cod_Material),
 
-    CONSTRAINT FK_Material_Fornecedor FOREIGN KEY (Cod_Fornecedor) REFERENCES Fornecedor (Cod_Fornecedor),
+    -- Restrição: preservar o fornecedor associado ao material.
+    CONSTRAINT FK_Material_Fornecedor
+        FOREIGN KEY (Cod_Fornecedor)
+        REFERENCES Fornecedor (Cod_Fornecedor)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
-    CONSTRAINT FK_Material_Produtos  FOREIGN KEY (Cod_Produto)    REFERENCES Produtos (Cod_Produto),
+    -- Restrição: preservar o produto associado ao material.
+    CONSTRAINT FK_Material_Produtos
+        FOREIGN KEY (Cod_Produto)
+        REFERENCES Produtos (Cod_Produto)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
-    CONSTRAINT FK_Material_Marca     FOREIGN KEY (Cod_Marca)    REFERENCES Marca (Cod_Marca)
+    -- Restrição: preservar a marca associada ao material.
+    CONSTRAINT FK_Material_Marca
+        FOREIGN KEY (Cod_Marca)
+        REFERENCES Marca (Cod_Marca)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
 
--- Tabela Pedido Entregas:
-
 CREATE TABLE Pedido_Entrega (
-    Cod_Entrega        INT  NOT NULL,
-    Cod_Rastreio       INT  NOT NULL,
-    Data_Prevista      DATE NULL,
-    Data_Efetiva       DATE NULL,
-    Cod_Forma_Pagamento INT NOT NULL,
-    Cod_Canal          INT  NOT NULL,
-    Cod_Cliente        INT  NOT NULL,
-    Cod_Transportadora INT  NOT NULL,
-    Cod_Endereco       INT  NOT NULL,
+    Cod_Entrega         INT   NOT NULL,
+    Cod_Rastreio        INT   NOT NULL,
+    Data_Prevista       DATE  NULL,
+    Data_Efetiva        DATE  NULL,
+    Cod_Forma_Pagamento INT   NOT NULL,
+    Cod_Canal           INT   NOT NULL,
+    Cod_Cliente         INT   NOT NULL,
+    Cod_Transportadora  INT   NOT NULL,
+    Cod_Endereco        INT   NOT NULL,
 
     CONSTRAINT PK_Pedido_Entrega
         PRIMARY KEY (Cod_Entrega),
 
+    -- Restrições para preservar o histórico dos pedidos e entregas.
     CONSTRAINT FK_Pedido_Entrega_Forma_Pagamento
         FOREIGN KEY (Cod_Forma_Pagamento)
-        REFERENCES Forma_Pagamento (Cod_Forma_Pagamento),
+        REFERENCES Forma_Pagamento (Cod_Forma_Pagamento)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
     CONSTRAINT FK_Pedido_Entrega_Canal_de_Venda
         FOREIGN KEY (Cod_Canal)
-        REFERENCES Canal_de_Venda (Cod_Canal),
+        REFERENCES Canal_de_Venda (Cod_Canal)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
     CONSTRAINT FK_Pedido_Entrega_Cliente
         FOREIGN KEY (Cod_Cliente)
-        REFERENCES Cliente (Cod_Cliente),
+        REFERENCES Cliente (Cod_Cliente)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
     CONSTRAINT FK_Pedido_Entrega_Transportadora
         FOREIGN KEY (Cod_Transportadora)
-        REFERENCES Transportadora (Cod_Transportadora),
+        REFERENCES Transportadora (Cod_Transportadora)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
     CONSTRAINT FK_Pedido_Entrega_Endereco
         FOREIGN KEY (Cod_Endereco)
         REFERENCES Endereco (Cod_Endereco)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
-
-
--- Tabela Produção:
 
 CREATE TABLE Producao (
-    Cod_Producao   INT         NOT NULL,
-    Tempo_Impressao INT        NOT NULL,
-    Status_Producao VARCHAR(50) NOT NULL,
-    Data_Inicio    DATE        NOT NULL,
-    Quantidade     INT         NOT NULL,
-    Data_Conclusao DATE        NULL,
-    Cod_Material   INT         NOT NULL,
-    Cod_Entrega    INT         NOT NULL,
+    Cod_Producao    INT          NOT NULL,
+    Tempo_Impressao INT          NOT NULL,
+    Status_Producao VARCHAR(50)  NOT NULL,
+    Data_Inicio     DATE         NOT NULL,
+    Quantidade      INT          NOT NULL,
+    Data_Conclusao  DATE         NULL,
+    Cod_Material    INT          NOT NULL,
+    Cod_Entrega     INT          NOT NULL,
 
-    CONSTRAINT PK_Producao              PRIMARY KEY (Cod_Producao),
+    CONSTRAINT PK_Producao
+        PRIMARY KEY (Cod_Producao),
 
-    CONSTRAINT FK_Producao_Material      FOREIGN KEY (Cod_Material)  REFERENCES Material (Cod_Material),
+    -- Restrições: preservar o histórico da produção.
+    CONSTRAINT FK_Producao_Material
+        FOREIGN KEY (Cod_Material)
+        REFERENCES Material (Cod_Material)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
 
-    CONSTRAINT FK_Producao_Pedido_Entrega FOREIGN KEY (Cod_Entrega)  REFERENCES Pedido_Entrega (Cod_Entrega)
+    CONSTRAINT FK_Producao_Pedido_Entrega
+        FOREIGN KEY (Cod_Entrega)
+        REFERENCES Pedido_Entrega (Cod_Entrega)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
 
-
--- Tabela Fabricam:
-
 CREATE TABLE Fabricam (
-    Cod_Producao INT NOT NULL,
-    Cod_Produto  INT NOT NULL,
+    Cod_Producao INT  NOT NULL,
+    Cod_Produto  INT  NOT NULL,
 
     CONSTRAINT PK_Fabricam
         PRIMARY KEY (Cod_Producao, Cod_Produto),
 
+    -- CASCADE: ao excluir uma produção, remove seu vínculo em Fabricam.
     CONSTRAINT FK_Fabricam_Producao
         FOREIGN KEY (Cod_Producao)
-        REFERENCES Producao (Cod_Producao),
+        REFERENCES Producao (Cod_Producao)
+        ON DELETE CASCADE
+        ON UPDATE NO ACTION,
 
+    -- Restrição: produto não pode ser excluído enquanto tiver vínculo.
     CONSTRAINT FK_Fabricam_Produtos
         FOREIGN KEY (Cod_Produto)
         REFERENCES Produtos (Cod_Produto)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
 );
